@@ -158,7 +158,7 @@ def hankel_H_averaged(data_matrix, n_coils, Nx, Ny, w=3):
         kspace.append(recon.T)
     return np.array(kspace)
 
-def hankel_2(kspace, w, s=2):
+def hankel_2(kspace, w, s=1):
     """TWO DIMENSIONS: Lift to Hankel Form WITH stride increase
         Args:
             kspace: Cartesian kspace
@@ -193,10 +193,10 @@ def hankel_2(kspace, w, s=2):
     return(np.vstack(data_matrix), N_c, N_x, N_y)
 
 
-def hankel_H_averaged_2(data_matrix, n_coils, Nx, Ny, w=5, s=2):
+def hankel_H_averaged_2(data_matrix, n_coils, Nx, Ny, w=5, s=1):
     """TWO DIMENSIONS: Unlift back to Cartesian kspace WITH stride increase
         Args: 
-            data_matrix: Lifted-infilled datamatrix
+            data_matrix: Lifted-infilled datamatrix, or list of per-coil Hankel matrices
             n_coils, Nx, Ny: Dimensions for kspace recon
             w: Kernel size during lifitng
             s: Stride legnth
@@ -204,7 +204,10 @@ def hankel_H_averaged_2(data_matrix, n_coils, Nx, Ny, w=5, s=2):
             kspace: Infilled Array
     """
     kspace = []
-    split_arr = np.array(np.split(data_matrix, n_coils))
+    if isinstance(data_matrix, list):
+        split_arr = data_matrix
+    else:
+        split_arr = np.array(np.split(data_matrix, n_coils))
 
     n_win_x = (Nx - w) // s + 1
     n_win_y = (Ny - w) // s + 1

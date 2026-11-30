@@ -203,7 +203,7 @@ def diff_matrix(imdict, title=None, fontsize=18, savepath=None, vmax=None,
         fig.savefig(savepath, dpi=300, bbox_inches='tight')
     plt.show()
 
-def plot_planes(data, title, savefig=None, inputtype_kspace=True):
+def plot_planes(data, title, savefig=None, inputtype_kspace=True, vmin=None, vmax=None):
     if inputtype_kspace:
         im_grid = sp.ifft(data)
         print('fft done')
@@ -220,7 +220,7 @@ def plot_planes(data, title, savefig=None, inputtype_kspace=True):
         (rss[:, ny // 2, :], 'y mid-slice'),
         (rss[:, :, nz // 2], 'z mid-slice'),
     ]):
-        img = ax.imshow(np.abs(sl), cmap='gray')
+        img = ax.imshow(np.abs(sl), cmap='gray', vmin=vmin, vmax=vmax)
         ax.set_title(sl_title)
         ax.axis('off')
         fig.colorbar(img, ax=ax, fraction=0.046)

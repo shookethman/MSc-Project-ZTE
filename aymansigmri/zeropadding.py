@@ -4,9 +4,9 @@ import numpy as np
 
 def zero_padding(cart_kspace,resize_factor, outputtype_kspace=True):
     n_coils = cart_kspace.shape[0]
-    resize_x = cart_kspace.shape[1] * resize_factor
-    resize_y = cart_kspace.shape[2] * resize_factor
-    image_grid = sp.ifft(cart_kspace)
+    resize_x = int(cart_kspace.shape[1] * resize_factor)
+    resize_y = int(cart_kspace.shape[2] * resize_factor)
+    image_grid = sp.ifft(cart_kspace, axes=(-2, -1))
     enlarged_image_grid = sp.resize(image_grid, [n_coils,resize_x, resize_y])
     if outputtype_kspace:
         enlarged_cartesian_kspace = sp.fft(enlarged_image_grid, axes=(-2, -1))
@@ -55,9 +55,9 @@ def jigsaw(output_kspace, start, end, enlarged_kspace):
     recombined[:, start:end, start:end] = output_kspace
     return(recombined)
 
-def rebuild(output_kspace, inner_start, inner_end, enlarged_kspace, im_dim):
+def rebuild(output_kspace, inner_start, inner_end, enlarged_kspace, resize_factor, outputtype_kspace=True):
     recombined = jigsaw(output_kspace=output_kspace, start=inner_start, end=inner_end, enlarged_kspace=enlarged_kspace)
-    filled_ksp = zero_padding(recombined, im_dim, im_dim)
+    filled_ksp = zero_padding(recombined, resize_factor, outputtype_kspace=outputtype_kspace)
     return(filled_ksp, recombined)
 
 
